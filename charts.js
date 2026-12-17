@@ -2,7 +2,7 @@
 const byId = id => document.getElementById(id);
 const fmt = (n, digits=1) => Number(n).toLocaleString('en-US', {minimumFractionDigits:digits, maximumFractionDigits:digits});
 async function load(name) {
-  const response = await fetch(name+'.csv');
+  const response = await fetch(name+'.csv'+(name==='accuracy'?'?v=2':''));
   if (!response.ok) throw Error(name);
   // These aggregate files use simple unquoted fields without embedded commas.
   const [header,...rows] = (await response.text()).trim().split(/\r?\n/);
@@ -45,7 +45,7 @@ function charts([turing,accuracy,blackwell]) {
     return '<td>'+fmt(r[key],digits)+'<small>'+fmt(r[prefix+'_min'],digits)+'–'+fmt(r[prefix+'_max'],digits)+'</small></td>';
   }
   byId('timings').innerHTML=turing.map(r=>'<tr><td>'+names[r.quant]+'</td><td>'+fmt(r.input,0)+'</td><td>'+r.runs+'</td>'+range(r,'prefill','pp')+range(r,'decode','dec')+range(r,'seconds','sec',3)+'</tr>').join('');
-  byId('scores').innerHTML=accuracy.sort((a,b)=>b.correct-a.correct).map(r=>bar(r.model+'<small>'+r.quant+' · '+r.gpu+'</small>',r.correct,285,fmt(r.percent,2)+'%<small>'+r.correct+'/285</small>',r.gpu==='Blackwell'?'purple':'')).join('');
+  byId('scores').innerHTML=accuracy.sort((a,b)=>b.correct-a.correct).map(r=>bar(r.model+'<small>'+r.quant+' · '+r.gpu+'</small><small class="size">'+fmt(r.model_gb,2)+' GB</small>',r.correct,285,fmt(r.percent,2)+'%<small>'+r.correct+'/285</small>',r.gpu==='Blackwell'?'purple':'')).join('');
   function comparison() {
     const work=selected('work'), lookup=work==='lookup', key=lookup?'prefill':'decode';
     const rows=blackwell.filter(r=>r.workload===work).sort((a,b)=>b[key]-a[key]);

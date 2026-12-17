@@ -55,6 +55,8 @@ small{display:block;color:var(--muted);font:normal 12px/1.45 var(--mono)}
 .legend b+b:before,.purple .fill{background:var(--violet)}
 #scores .bar,#bwBars .bar{grid-template-columns:230px 1fr 98px;min-height:66px;border-top:1px solid #e6ebe5}
 #scores .bar span,#bwBars .bar span{font:bold 16px/1.5 Arial}
+#scores .bar{min-height:83px}
+#scores .size{font-weight:bold;color:var(--ink)}
 #scores small,#bwBars small{margin-top:2px}
 #blackwell .kicker{color:var(--violet)}
 .notes{gap:5%;margin-top:24px}.notes p{margin:8px 0 12px}

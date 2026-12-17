@@ -23,6 +23,8 @@ Qwen4 35B-A3B on a Quadro RTX 5000 (16 GB) and RTX 4000 (8 GB). Medians below us
 
 ## Accuracy
 
+The chart and CSV report model file sizes in decimal GB (1 GB = 1,000,000,000 bytes), rounded to two decimals. Qwen4 totals include both original GGUF shards. IQ3_S has a larger lookup table than Q4, so its combined size is larger despite its smaller first shard. Flash Next uses one Basalt file and 27B one GGUF file. These figures exclude extra runtime files and do not measure VRAM use.
+
 [Accuracy CSV](accuracy.csv) uses a fixed sample of the [MMLU test split](https://huggingface.co/datasets/cais/mmlu). Five items per subject, 57 subjects. Using Python random.Random(20261216), sample five rows without replacement per subject in sorted subject order, then shuffle the combined sample. All models received identical questions, four answer-format examples, temperature zero, thinking disabled and a 192-token cap. Accept one A–D letter with optional period or closing parenthesis after whitespace and surrounding asterisk removal. One invalid Qwen4 Q5 reply counted as wrong. This is a balanced subset, not a full MMLU score or a long-context reasoning evaluation.
 
 Qwen3.8 27B UD-Q5_K_M scored 232/285 on Turing with [llama.cpp](https://github.com/ggml-org/llama.cpp/commit/779b413a673d8c05b3be7c7108bf5d5e45841f9b). Flash Next NVFP4-DQ6_K scored 246/285 on Blackwell with [Basalt](https://github.com/jesdga95/basalt) 0.7.3. Both used 153,600 context. Different engines, templates and quantizations limit hardware and model attribution.
