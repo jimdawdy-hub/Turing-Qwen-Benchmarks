@@ -1,0 +1,7 @@
+gpu,model,quant,engine,window,correct,questions,invalid,percent
+Blackwell,Qwen3.8 Flash Next,NVFP4-DQ6_K,Basalt,153600,246,285,0,86.32
+Turing,Qwen3.8 27B,UD-Q5_K_M,llama.cpp,153600,232,285,0,81.4
+Turing,Qwen4 35B-A3B,GSQ-RCO IQ3_S,Strata P2P,135168,233,285,0,81.75
+Turing,Qwen4 35B-A3B,UD-Q4_K_XL,Strata P2P,153600,227,285,0,79.65
+Turing,Qwen4 35B-A3B,UD-Q5_K_XL,Strata P2P,153600,233,285,1,81.75
+Turing,Qwen4 35B-A3B,UD-Q6_K_XL,Strata P2P,153600,234,285,0,82.11

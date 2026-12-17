@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none" stroke="#153b39" stroke-width="1.6" stroke-linejoin="round">
+<defs>
+ <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#a7bdb5" stroke="none"/></pattern>
+ <pattern id="pins" width="5" height="12" patternUnits="userSpaceOnUse"><path d="M1 0V12" stroke="#a6812f"/></pattern>
+ <pattern id="fins" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 0V5" stroke="#60847c"/></pattern>
+ <path id="blade" d="M-4-13Q-12-23-4-34L5-34Q-3-26 2-14Z" fill="#9ccbb3"/>
+ <g id="sector"><use href="#blade"/><use href="#blade" transform="rotate(18)"/><use href="#blade" transform="rotate(36)"/><use href="#blade" transform="rotate(54)"/><use href="#blade" transform="rotate(72)"/></g>
+ <g id="board">
+  <path fill="#153b39" d="M0 0L14-13H343L360 0V90L345 105H0Z"/>
+  <path fill="#8bc8a7" d="M0 0L14-13H343L360 0Z"/>
+  <path fill="#f8cf71" d="M44 101H164V114H44ZM173 101H197V114H173Z"/>
+  <path fill="url(#pins)" d="M44 101H164V114H44ZM173 101H197V114H173Z"/>
+  <path d="M-12-12H4V124H-4V-5H-12Z" fill="#d3ddd3"/>
+  <path d="M10 5H347V89L337 99H10Z" fill="#174e47"/>
+  <path d="M12 7H233L256 28V74L228 96H12Z" fill="#e7ede2"/>
+  <path d="M12 69H248L219 96H12Z" fill="#83dc9c"/>
+  <path fill="url(#fins)" d="M18 12H54V63H18Z"/>
+  <path d="M64 17H225M64 22H225M63 58H232" stroke-width="1"/>
+  <path d="M22 78H42M22 84H42M22 90H42" stroke-width="3"/>
+  <g transform="translate(298 52)"><circle r="43" fill="#122d2e"/><circle r="38" stroke="#73b294"/><use href="#sector"/><use href="#sector" transform="rotate(90)"/><use href="#sector" transform="rotate(180)"/><use href="#sector" transform="rotate(270)"/><circle r="13" fill="#ecf3df"/><circle r="8" fill="#88dc9f"/></g>
+  <path d="M27-7H132M141-7H157M251-7H309" stroke-width="3"/>
+ </g>
+</defs>
+<rect width="480" height="270" fill="url(#grid)" stroke="none"/>
+<g font-family="monospace" font-size="21" font-weight="bold" fill="#133b39">
+<g transform="translate(85 74) skewY(-9) scale(.99 .84)"><use href="#board"/><text x="65" y="48" stroke="none">RTX 5000</text><text x="184" y="48" font-size="14" stroke="none">16 GB</text></g>
+<g transform="translate(35 164) skewY(-9) scale(.99 .84)"><use href="#board"/><text x="65" y="48" stroke="none">RTX 4000</text><text x="192" y="48" font-size="14" stroke="none">8 GB</text></g></g>
+<path d="M413 120V187L382 216H260" stroke="#087768" stroke-dasharray="4 4"/><circle cx="413" cy="120" r="3" fill="#83dc9c"/><circle cx="260" cy="216" r="3" fill="#83dc9c"/>
+</svg>

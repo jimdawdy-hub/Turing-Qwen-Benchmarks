@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turing Qwen Benchmarks · Quadro RTX 5000 + 4000</title>
+<meta name="description" content="Compare Qwen4 quantization speed, GPU residency and MMLU accuracy on two Turing Quadros, with Qwen3.8 and Blackwell reference results.">
+<link rel="stylesheet" href="style.css"><script defer src="charts.js"></script></head>
+<body>
+<header><nav><a href="#" class="brand"><i aria-hidden="true"></i>TURING / QWEN</a><div><a href="#speed">Speed</a><a href="#accuracy">Accuracy</a><a href="#blackwell">Blackwell</a></div><a class="repo" href="https://github.com/jimdawdy-hub/Turing-Qwen-Benchmarks">GitHub ↗</a></nav></header>
+<main>
+<section class="hero"><div><div class="kicker">QUADRO RTX 5000 + 4000 &nbsp; / &nbsp; DEC 2026</div>
+<h1>Qwen on Turing<span>.</span></h1>
+<p>How much speed does a larger quant cost? Compare four Qwen4 builds on the same pair of GPUs, then check their accuracy against Qwen3.8.</p>
+<div class="chips"><span>24 GB VRAM</span><span>CUDA 13.5</span><a href="#build">Custom Strata P2P ↓</a></div></div>
+<img src="cards.svg" alt="Illustration of the paired Quadro RTX 5000 and RTX 4000 graphics cards"></section>
+<div id="error" role="alert"></div>
+<section id="speed">
+<div class="heading"><div><div class="kicker">01 / TURING &nbsp; · &nbsp; QWEN4 35B-A3B</div><h2>Speed by quantization</h2></div>
+<div class="switch" id="length" role="group" aria-label="Prompt length"><button data-value="short" aria-pressed="false">3.9K input</button><button data-value="long" aria-pressed="true">35K input</button></div></div>
+<div class="panels">
+<article><div class="row"><h3 id="metricTitle">Generation</h3><select id="metric" aria-label="Speed metric"><option value="decode">Generation</option><option value="prefill">Prefill</option><option value="seconds">Total time</option></select></div>
+<div class="unit" id="unit"></div><div id="speedBars" aria-live="polite"></div><p id="speedNote"></p></article>
+<article><h3>Experts in GPU memory</h3><div class="unit">Share of 10,240 experts · higher means more fit</div><div id="memory"></div><p>The larger quants rely more on host memory or storage. IQ3_S fit all experts on the two cards.</p></article>
+</div>
+<p class="note">IQ3_S is an earlier reference with a 135,168-token window and five runs. Q4–Q6 used 153,600 and three runs each. The long prompts differ by five tokens. Each response contained 102 tokens.</p>
+<details><summary>Inspect timings and run ranges</summary><div class="scroll"><table><thead><tr><th>Quant</th><th>Input</th><th>Runs</th><th>Prefill, tok/s</th><th>Generation, tok/s</th><th>Total, s</th></tr></thead><tbody id="timings"></tbody></table></div><p>Median with minimum–maximum below. Timings include first requests and exclude model loading. Each prompt used fresh input. All five records were recovered on every measured request.</p></details>
+</section>
+<section id="accuracy"><div class="heading"><div><div class="kicker">02 / MMLU &nbsp; · &nbsp; 57 SUBJECTS</div><h2>Accuracy on 285 questions</h2></div><a href="accuracy.csv" download>Accuracy CSV ↓</a></div>
+<article><div class="row"><h3>Correct answers</h3><div class="legend"><b>Turing</b><b>Blackwell</b></div></div>
+<div class="unit">Same five questions per subject · one answer per question</div>
+<div id="scores"></div></article>
+<p class="note">Flash Next answered 14 more questions correctly than 27B. Among Qwen4 quants, Q6 beat IQ3_S and Q5 by just one answer. This small sample compares specific deployments. Engines and quantizations vary.</p></section>
+<section id="blackwell"><div class="heading"><div><div class="kicker">03 / BLACKWELL &nbsp; · &nbsp; 2 × RTX 5060 Ti 16 GB</div><h2>Basalt speed comparison</h2></div>
+<div class="switch" id="work" role="group" aria-label="Blackwell workload"><button data-value="standard" aria-pressed="true">Standard</button><button data-value="chat" aria-pressed="false">Chat</button><button data-value="lookup" aria-pressed="false">Lookup</button></div></div>
+<article class="purple"><h3 id="bwTitle">Generation</h3><div class="unit" id="bwUnit"></div><div id="bwBars" aria-live="polite"></div><p id="bwNote"></p></article>
+<p class="note">These Blackwell tests used different prompts and a 32,768-token window. The 27B QUASAR NVFP4 speed run has no matching MMLU score here. Its Turing counterpart used UD-Q5_K_M and scored 232/285.</p>
+<details><summary>Earlier Qwen3.8 27B baseline on Turing</summary><p>On the Quadros, llama.cpp with UD-Q5_K_M and 24 threads generated a median 10.6 tok/s across six short responses (6.4–14.2). The engine, quant and settings differ from the Blackwell test, so a direct GPU speedup would be misleading.</p></details></section>
+<section id="build"><div class="kicker">04 / TEST NOTES</div><h2>Behind the numbers</h2>
+<div class="notes"><div><h3>Custom peer transfers</h3><p>Strata 0.1.83 split the layers 28/12. A 16 MiB peer window moved data directly between GPUs during prefill and generation. The build used CUDA 13.5, INT8 KV and MTP depth 3.</p><a href="https://github.com/Niko1221/Strata/pull/9727">Strata PR #9727 ↗</a> · <a href="https://github.com/jimdawdy-hub/Strata/tree/b8d26632db33d85817ae4781b49f32342bb01133/engine/bench/quadro-p2p">Patch &amp; build script ↗</a></div>
+<div><h3>What the tests measure</h3><p>Prefill processes the prompt. Generation produces the reply. Q5 had the shortest median total time among Q4–Q6 on both prompts. The accuracy test used short multiple-choice questions with thinking disabled.</p><a href="https://github.com/jimdawdy-hub/Turing-Qwen-Benchmarks#readme">Full methodology ↗</a></div></div></section>
+<footer><strong>Download data</strong><a href="turing.csv" download>Turing ↓</a><a href="accuracy.csv" download>MMLU ↓</a><a href="blackwell.csv" download>Blackwell ↓</a></footer>
+</main><noscript>Enable JavaScript for charts or <a href="https://github.com/jimdawdy-hub/Turing-Qwen-Benchmarks#readme">read the results tables</a>.</noscript>
+</body></html>
