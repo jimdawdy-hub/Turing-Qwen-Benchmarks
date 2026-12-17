@@ -6,19 +6,25 @@ Qwen4 35B-A3B on a Quadro RTX 5000 (16 GB) and RTX 4000 (8 GB). Medians below us
 
 | Quant | Input tokens | Prefill tok/s | Generation tok/s | Seconds | MMLU |
 |---|---:|---:|---:|---:|---:|
-| GSQ-RCO IQ3_S¹ | 35,375 | 1,783.5 | 118.6 | 20.79 | 233/285 |
+| GSQ-RCO IQ3_S¹ | 35,380 | 1,762.8 | 112.2 | 21.01 | 233/285 |
 | UD-Q4_K_XL | 35,380 | 707.2 | 59.8 | 51.80 | 227/285 |
 | UD-Q5_K_XL | 35,380 | 745.7 | 54.9 | 49.36 | 233/285 |
 | UD-Q6_K_XL | 35,380 | 704.3 | 49.2 | 52.20 | 234/285 |
 
-¹ IQ3_S is an earlier five-run reference at 135,168 context, with a different warmup sequence, draft weights and prompt prefix. The other three used 153,600 context and a common Q8_0 draft model. Quant families also differ in their lookup tables. Treat these as deployment comparisons. They cannot isolate the effect of bit width.
+¹ The IQ3_S accuracy score comes from the earlier 135,168-token configuration. All four speed rows use 153,600 context. IQ3_S used its native Q4_K draft weights and the three UD quants shared a Q8_0 draft model. Lookup tables also differ, so the comparison cannot isolate the effect of quantization alone.
+
+On the 3,900-token prompt, IQ3_S reached median prefill of 975.8 tok/s, generation of 118.1 tok/s and total time of 4.859 s. Each IQ3_S prompt hash matched the corresponding Q4, Q5 and Q6 prompt. At 153,600 context, 10,136 of 10,240 experts were GPU-resident.
+
+### Earlier IQ3_S reference
+
+The previous five-run series at 135,168 context used a different warmup sequence and prompt prefix. At 35,375 input tokens, median prefill was 1,783.5 tok/s, generation was 118.6 tok/s and total time was 20.787 s. All 10,240 experts fit on the GPUs in those runs. The new matched speed chart excludes this reference.
 
 ## Turing setup and custom build
 
 - 64 GiB guest RAM, NVMe, stock NVIDIA 615.78.08, CUDA 13.5.76, SM75. One request slot, layers 28/12, INT8 KV, prefill 4,096, MTP depth 3, minimum draft probability 0.50, 512 MiB reserve. Pipeline windows disabled.
 - Custom [Strata engine 0.1.83 base](https://github.com/Niko1221/Strata/commit/4f07a6b1821ddb9f367ed113d68341d7761b1ceb) with the 16 MiB CUDA peer window from [PR #9727](https://github.com/Niko1221/Strata/pull/9727). [Pinned build script, patch and header](https://github.com/jimdawdy-hub/Strata/tree/b8d26632db33d85817ae4781b49f32342bb01133/engine/bench/quadro-p2p). The PR originally targeted 0.1.79. The newer build adjusts one patch context line for an existing include in prefill.cpp. The transfer code is identical. Logs confirmed peer VRAM transfers during prefill and generation. This is layer splitting with direct GPU handoff.
 - Tested binary SHA-256 `69521e0d5076b07b9813a1725e4c4c78ac3a469fd3e6a9b72737fd520c57646f`.
-- Each UD quant ran one warmup and three alternating 3,900 and 35,380-token pairs. All measured prompts reused zero tokens and all five records were returned correctly. Times exclude model startup. The first short request encountered more storage reads. Downloads on a separate drive overlapped Q4 and could have affected the OS cache. Three trials give a limited estimate of variation.
+- Each quant ran one warmup and three alternating 3,900 and 35,380-token pairs. All measured prompts reused zero tokens and all five records were returned correctly. Times exclude model startup. The first short request for each UD quant encountered more storage reads. Downloads on a separate drive overlapped Q4 and could have affected the OS cache. Three trials give a limited estimate of variation.
 - [Turing CSV](turing.csv) includes median, minimum and maximum rates and wall time. Resident counts refer to GPU-resident experts out of 10,240. The rest can be served through host memory or storage.
 
 ## Accuracy

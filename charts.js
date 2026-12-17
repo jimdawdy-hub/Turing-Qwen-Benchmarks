@@ -2,7 +2,7 @@
 const byId = id => document.getElementById(id);
 const fmt = (n, digits=1) => Number(n).toLocaleString('en-US', {minimumFractionDigits:digits, maximumFractionDigits:digits});
 async function load(name) {
-  const response = await fetch(name+'.csv'+(name==='accuracy'?'?v=2':''));
+  const response = await fetch(name+'.csv?v=3');
   if (!response.ok) throw Error(name);
   // These aggregate files use simple unquoted fields without embedded commas.
   const [header,...rows] = (await response.text()).trim().split(/\r?\n/);
@@ -27,20 +27,21 @@ const selected = id => byId(id).querySelector('[aria-pressed=true]').dataset.val
 const names = {IQ3_S:'GSQ-RCO IQ3_S',Q4:'UD-Q4_K_XL',Q5:'UD-Q5_K_XL',Q6:'UD-Q6_K_XL'};
 function charts([turing,accuracy,blackwell]) {
   function speed() {
-    const long = selected('length')==='long';
     const metric = byId('metric').value;
     const time = metric==='seconds';
     const rows = turing.filter(r=>r.workload===selected('length'));
     byId('metricTitle').textContent = {decode:'Reply speed',prefill:'Prompt speed',seconds:'Elapsed time'}[metric];
     byId('unit').textContent = time?'Median seconds · lower is better':'Median tokens/s · higher is better';
     const max = Math.max(...rows.map(r=>+r[metric]));
-    byId('speedBars').innerHTML = rows.map(r=>bar(r.quant,r[metric],max,fmt(r[metric],time?2:1),r.quant==='IQ3_S'?'ref':'')).join('');
-    byId('speedNote').textContent = (time?'Q5 had the shortest median time among Q4–Q6.':metric==='prefill'?'Q5 processed input fastest among Q4–Q6.':'Q4 generated fastest among Q4–Q6.')+(long?' Stripes mark the earlier IQ3_S run.':' No matched short IQ3_S run was recorded.');
+    byId('speedBars').innerHTML = rows.map(r=>bar(r.quant,r[metric],max,fmt(r[metric],time?2:1))).join('');
+    const best = rows.reduce((a,b) => (time ? +b[metric]<+a[metric] : +b[metric]>+a[metric]) ? b : a);
+    const result = {seconds:'had the shortest median time',prefill:'processed the prompt fastest',decode:'generated the reply fastest'};
+    byId('speedNote').textContent = best.quant+' '+result[metric]+' at '+fmt(best.input,0)+' input tokens.';
   }
   choose('length',speed);
   byId('metric').onchange=speed;
   speed();
-  byId('memory').innerHTML=turing.filter(r=>r.workload==='long').map(r=>bar(r.quant,r.resident,10240,fmt(100*r.resident/10240)+'%',r.quant==='IQ3_S'?'ref':'')).join('');
+  byId('memory').innerHTML=turing.filter(r=>r.workload==='long').map(r=>bar(r.quant,r.resident,10240,fmt(100*r.resident/10240)+'%')).join('');
   function range(r,key,prefix,digits=1) {
     return '<td>'+fmt(r[key],digits)+'<small>'+fmt(r[prefix+'_min'],digits)+'–'+fmt(r[prefix+'_max'],digits)+'</small></td>';
   }

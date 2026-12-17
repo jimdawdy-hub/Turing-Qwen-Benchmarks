@@ -38,7 +38,6 @@ h3{font-size:22px;letter-spacing:-.035em;line-height:32px}
 .bar{display:grid;grid-template-columns:64px 1fr 73px;gap:10px;align-items:center;min-height:45px;font:bold 15px var(--mono)}
 .track{background:#e8eee9;border-radius:4px;overflow:hidden;height:20px}
 .fill{background:var(--green);height:100%;border-radius:4px}
-.ref .fill{background:repeating-linear-gradient(125deg,#195450 0 5px,#36736a 5px 8px)}
 #memory .fill{background-color:#368373}
 .bar strong{text-align:right}
 article p,details p,.note,.notes p{font-size:15px;line-height:1.55;margin-top:16px}
